@@ -68,12 +68,15 @@ C'est l'outil idéal pour :
 ## 👀 Aperçu
 
 ```text
-  _     _____ _____ _  __
- | |   |__  /|_   _| |/ /     LaZagne Tool Kit
- | |     / /   | | | ' /      Référence des outils Kali Linux
- | |___ / /_   | | | . \      v1.0
- |_____/____|  |_| |_|\_\
-  Usage éthique uniquement — systèmes autorisés / labs / CTF.
+ _            _____
+| |      __ _ |__  /   __ _   __ _  _ __    ___
+| |     / _` |  / /   / _` | / _` || '_ \  / _ \
+| |___ | (_| | / /_  | (_| || (_| || | | ||  __/
+|_____| \__,_|/____|  \__,_| \__, ||_| |_| \___|
+                             |___/
+        ░▒▓ LaZagne Tool Kit ▓▒░ v1.0
+     Référence & installeur des outils Kali Linux
+  ⚠  Usage éthique uniquement — systèmes autorisés / labs / CTF.
 
 === Mots de passe / brute-force (password) ===
   hydra [✓ installé]
