@@ -5,7 +5,8 @@ LZTK — LaZagne Tool Kit
 Référence des outils Kali Linux les plus utilisés.
 
 Usage :
-    python3 laz.py                 # liste tout, par catégorie
+    python3 laz.py                 # ouvre le menu interactif (en terminal)
+    python3 laz.py --list          # liste tout, par catégorie
     python3 laz.py -c recon        # filtre par catégorie
     python3 laz.py -s sql          # recherche par mot-clé (nom/desc)
     python3 laz.py --check         # coche les outils installés (Linux)
@@ -23,6 +24,7 @@ __version__ = "1.0"
 __toolname__ = "LZTK — LaZagne Tool Kit"
 
 import argparse
+import os
 import shutil
 import sys
 
@@ -220,17 +222,20 @@ class C:
 
 
 BANNER = r"""
-  _     _____ _____ _  __
- | |   |__  /|_   _| |/ /     LaZagne Tool Kit
- | |     / /   | | | ' /      Référence des outils Kali Linux
- | |___ / /_   | | | . \      v{ver}
- |_____/____|  |_| |_|\_\
-""".format(ver=__version__)
+ _            _____
+| |      __ _ |__  /   __ _   __ _  _ __    ___
+| |     / _` |  / /   / _` | / _` || '_ \  / _ \
+| |___ | (_| | / /_  | (_| || (_| || | | ||  __/
+|_____| \__,_|/____|  \__,_| \__, ||_| |_| \___|
+                             |___/              """
 
 
 def print_banner():
-    print(f"{C.GREEN}{C.BOLD}{BANNER}{C.END}", end="")
-    print(f"{C.DIM}  Usage éthique uniquement — systèmes autorisés / labs / CTF.{C.END}")
+    print(f"{C.RED}{C.BOLD}{BANNER}{C.END}")
+    print(f"{C.YELLOW}{C.BOLD}        ░▒▓ LaZagne Tool Kit ▓▒░{C.END} "
+          f"{C.DIM}v{__version__}{C.END}")
+    print(f"{C.BLUE}     Référence & installeur des outils Kali Linux{C.END}")
+    print(f"{C.DIM}  ⚠  Usage éthique uniquement — systèmes autorisés / labs / CTF.{C.END}\n")
 
 
 def setup_output():
@@ -414,6 +419,155 @@ def do_install(cats=None, run=False, assume_yes=False, update=False):
 
 
 # ---------------------------------------------------------------------------
+# Menu interactif (panneau numéroté)
+# ---------------------------------------------------------------------------
+
+CAT_KEYS = [c for c in CATEGORY_LABELS if c in TOOLS]
+
+
+class _Quit(Exception):
+    """Signal interne pour quitter le menu depuis n'importe quel sous-menu."""
+
+
+def _clear():
+    """Efface l'écran pour l'effet « panneau » (uniquement en interactif)."""
+    if sys.stdout.isatty():
+        os.system("cls" if os.name == "nt" else "clear")
+    else:
+        print("\n" + "-" * 60)
+
+
+def _ask(prompt_text):
+    try:
+        return input(prompt_text).strip()
+    except (EOFError, KeyboardInterrupt):
+        raise _Quit
+
+
+def _pause():
+    _ask(f"\n{C.DIM}[Entrée] pour continuer…{C.END}")
+
+
+def _header():
+    _clear()
+    print_banner()
+
+
+def install_single(name):
+    """Propose d'installer un seul outil."""
+    if is_installed(name):
+        print(f"{C.GREEN}{name} est déjà installé.{C.END}")
+        return
+    pkg = pkg_for(name)
+    cmd = ["sudo", "apt", "install", "-y", pkg]
+    print(f"\n{C.BOLD}Commande :{C.END}  {C.DIM}$ {' '.join(cmd)}{C.END}")
+    if shutil.which("apt") is None:
+        print(f"{C.RED}apt introuvable : copie cette commande sur ta Kali/Debian.{C.END}")
+        return
+    if _ask(f"Installer '{pkg}' maintenant ? [o/N] ").lower() not in ("o", "oui", "y", "yes"):
+        print("Annulé.")
+        return
+    import subprocess
+    subprocess.run(cmd)
+
+
+def menu_tool(cat, tool):
+    name, desc, example = tool
+    while True:
+        _header()
+        print(f"\n{C.HEADER}{C.BOLD}{name}{C.END}  "
+              f"{C.DIM}({CATEGORY_LABELS[cat]}){C.END}\n")
+        installed = is_installed(name)
+        state = f"{C.GREEN}installé ✓{C.END}" if installed else f"{C.RED}absent ✗{C.END}"
+        print(f"  État        : {state}")
+        print(f"  Paquet apt  : {pkg_for(name)}")
+        print(f"  Description : {desc}")
+        print(f"  Exemple     : {C.DIM}$ {example}{C.END}")
+        extra = f" {C.DIM}(déjà présent){C.END}" if installed else ""
+        print(f"\n  {C.GREEN}i{C.END}) Installer cet outil{extra}")
+        print(f"  {C.GREEN}b{C.END}) Retour")
+        print(f"  {C.GREEN}q{C.END}) Quitter")
+        choice = _ask(f"\n{C.BOLD}›{C.END} ").lower()
+        if choice in ("b", "back", "0", ""):
+            return
+        if choice in ("q", "quit", "exit"):
+            raise _Quit
+        if choice == "i":
+            install_single(name)
+            _pause()
+
+
+def menu_category(cat):
+    tools = TOOLS[cat]
+    while True:
+        _header()
+        print(f"\n{C.HEADER}{C.BOLD}{CATEGORY_LABELS[cat]}{C.END} "
+              f"{C.DIM}({cat}){C.END}\n")
+        for i, (name, desc, _ex) in enumerate(tools, 1):
+            mark = f"{C.GREEN}✓{C.END}" if is_installed(name) else f"{C.RED}✗{C.END}"
+            print(f"  {C.BLUE}{i:>2}{C.END}) [{mark}] {C.BOLD}{name}{C.END} — {desc}")
+        print(f"\n  {C.GREEN} i{C.END}) Installer les outils manquants de cette catégorie")
+        print(f"  {C.GREEN} b{C.END}) Retour au menu principal")
+        print(f"  {C.GREEN} q{C.END}) Quitter")
+        choice = _ask(f"\n{C.BOLD}›{C.END} ").lower()
+        if choice in ("b", "back", "0", ""):
+            return
+        if choice in ("q", "quit", "exit"):
+            raise _Quit
+        if choice == "i":
+            _header()
+            print()
+            do_install([cat], run=False)
+            print(f"\n{C.DIM}Pour installer réellement : "
+                  f"laz --install -c {cat} --run --update{C.END}")
+            _pause()
+        elif choice.isdigit() and 1 <= int(choice) <= len(tools):
+            menu_tool(cat, tools[int(choice) - 1])
+
+
+def menu_main():
+    try:
+        while True:
+            _header()
+            print(f"\n{C.BOLD}Menu principal — choisis une catégorie :{C.END}\n")
+            for i, cat in enumerate(CAT_KEYS, 1):
+                print(f"  {C.BLUE}{i:>2}{C.END}) {CATEGORY_LABELS[cat]} "
+                      f"{C.DIM}({len(TOOLS[cat])}){C.END}")
+            print(f"\n  {C.GREEN} s{C.END}) Rechercher un outil par mot-clé")
+            print(f"  {C.GREEN} c{C.END}) Vérifier quels outils sont installés")
+            print(f"  {C.GREEN} i{C.END}) Installer TOUS les outils manquants")
+            print(f"  {C.GREEN} q{C.END}) Quitter")
+            choice = _ask(f"\n{C.BOLD}Ton choix ›{C.END} ").lower()
+
+            if choice in ("q", "quit", "exit"):
+                raise _Quit
+            elif choice == "s":
+                kw = _ask("Mot-clé › ")
+                if kw:
+                    _header()
+                    print()
+                    search(kw, check=True)
+                    _pause()
+            elif choice == "c":
+                _header()
+                print()
+                list_all(check=True)
+                _pause()
+            elif choice == "i":
+                _header()
+                print()
+                do_install(None, run=False)
+                print(f"\n{C.DIM}Pour installer réellement : "
+                      f"laz --install --run --update{C.END}")
+                _pause()
+            elif choice.isdigit() and 1 <= int(choice) <= len(CAT_KEYS):
+                menu_category(CAT_KEYS[int(choice) - 1])
+            # tout autre choix : on réaffiche le menu
+    except _Quit:
+        print(f"\n{C.GREEN}À bientôt — hack responsibly. 🛡️{C.END}")
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
@@ -424,6 +578,10 @@ def main():
         epilog="Exemples : python3 laz.py --check -c web  |  "
                "python3 laz.py --install -c wireless --run",
     )
+    parser.add_argument("-m", "--menu", action="store_true",
+                        help="Ouvrir le menu interactif numéroté")
+    parser.add_argument("--list", action="store_true",
+                        help="Lister tous les outils (désactive le menu auto)")
     parser.add_argument("--no-banner", action="store_true", help="Masquer la bannière")
     parser.add_argument("-c", "--category", help="Filtrer par catégorie")
     parser.add_argument("-s", "--search", help="Rechercher par mot-clé (nom/description)")
@@ -450,6 +608,15 @@ def main():
         C.disable()
     else:
         maybe_disable_colors()
+
+    # Menu interactif : explicitement demandé (-m), ou « laz » seul dans un
+    # terminal interactif (aucune action + entrée/sortie sur un TTY).
+    no_action = not any([args.category, args.search, args.tool, args.check,
+                         args.install, args.categories, args.list])
+    want_menu = args.menu or (no_action and sys.stdin.isatty() and sys.stdout.isatty())
+    if want_menu:
+        menu_main()
+        return
 
     if not args.no_banner:
         print_banner()

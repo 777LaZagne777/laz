@@ -5,6 +5,25 @@ Remplace `python3 laz.py` par `laz` si tu as lancé `install.sh`.
 
 ---
 
+## 🖥️ Menu interactif
+
+| Action | Touche |
+|--------|--------|
+| Ouvrir le menu | `laz` (seul) ou `laz -m` |
+| Choisir une catégorie | numéro `1`–`10` |
+| Ouvrir la fiche d'un outil | son numéro |
+| Installer l'outil affiché | `i` |
+| Rechercher / Vérifier / Tout installer | `s` / `c` / `i` (menu principal) |
+| Revenir en arrière | `b` |
+| Quitter | `q` |
+
+```bash
+laz          # ouvre le menu (en terminal interactif)
+laz --list   # forcer la liste complète au lieu du menu
+```
+
+---
+
 ## 🧭 Navigation & affichage
 
 | Commande | Effet |
@@ -63,6 +82,8 @@ laz --install -c web --run -y       # installer la catégorie web, sans question
 
 | Flag | Raccourci | Rôle |
 |------|-----------|------|
+| `--menu` | `-m` | Ouvre le menu interactif |
+| `--list` | | Liste complète (désactive le menu auto) |
 | `--category` | `-c` | Cible une catégorie |
 | `--search` | `-s` | Recherche par mot-clé |
 | `--tool` | `-t` | Détail d'un outil |

@@ -56,6 +56,7 @@ C'est l'outil idéal pour :
 
 ## ✨ Fonctionnalités
 
+- 🖥️ **Menu interactif numéroté** — lancé en tapant simplement `laz`
 - 📚 Catalogue de **~54 outils** en **10 catégories**
 - 🔎 **Recherche** par mot-clé et **fiche détaillée** par outil
 - ✅ **Détection** des outils déjà présents dans le `PATH` (`--check`)
@@ -118,8 +119,38 @@ python3 laz.py
 
 ## 🚀 Utilisation
 
+### Mode interactif (le plus simple)
+
+Tape simplement :
+
 ```bash
-laz                              # liste tous les outils, par catégorie
+laz
+```
+
+Un **menu numéroté** s'ouvre : choisis une catégorie (1-10), parcours les outils
+(avec leur état ✓/✗), ouvre la fiche d'un outil et installe-le directement depuis
+le menu. `s` pour rechercher, `c` pour vérifier les installations, `i` pour tout
+installer, `q` pour quitter, `b` pour revenir en arrière.
+
+```text
+Menu principal — choisis une catégorie :
+
+   1) Reconnaissance / OSINT (8)
+   2) Analyse de vulnérabilités (5)
+   ...
+   5) Mots de passe / brute-force (6)
+
+   s) Rechercher un outil par mot-clé
+   c) Vérifier quels outils sont installés
+   i) Installer TOUS les outils manquants
+   q) Quitter
+```
+
+### Mode ligne de commande
+
+```bash
+laz -m                           # forcer le menu interactif
+laz --list                       # lister tous les outils (sans le menu)
 laz --categories                 # liste les catégories
 laz -c web                       # outils d'une catégorie
 laz -s sql                       # recherche par mot-clé
@@ -130,12 +161,17 @@ laz --install --run --update     # installe réellement (apt update + install)
 laz --install -c wireless --run -y   # installe une catégorie sans confirmation
 ```
 
+> 💡 `laz` seul ouvre le menu **uniquement en terminal interactif** ; redirigé ou
+> piped (`laz | …`), il bascule automatiquement sur la liste complète.
+
 > 📄 Un **[cheat sheet complet](CHEATSHEET.md)** est disponible pour un rappel rapide.
 
 ## 🏳️ Options
 
 | Flag | Raccourci | Description |
 |------|-----------|-------------|
+| `--menu` | `-m` | Ouvrir le menu interactif numéroté |
+| `--list` | | Lister tous les outils (désactive le menu auto) |
 | `--category` | `-c` | Filtrer par catégorie |
 | `--search` | `-s` | Rechercher par mot-clé (nom + description) |
 | `--tool` | `-t` | Afficher le détail d'un outil |
