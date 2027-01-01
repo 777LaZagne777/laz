@@ -11,7 +11,8 @@ Remplace `python3 laz.py` par `laz` si tu as lancé `install.sh`.
 |--------|--------|
 | Ouvrir le menu | `laz` (seul) ou `laz -m` |
 | Choisir une catégorie | numéro `1`–`10` |
-| Ouvrir la fiche d'un outil | son numéro |
+| Ouvrir la fiche d'un outil (+ mini cheat sheet) | son numéro |
+| Lancer / utiliser l'outil affiché | `u` |
 | Installer l'outil affiché | `i` |
 | Rechercher / Vérifier / Tout installer | `s` / `c` / `i` (menu principal) |
 | Revenir en arrière | `b` |

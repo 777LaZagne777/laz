@@ -201,6 +201,263 @@ def pkg_for(tool):
     return PACKAGES.get(tool, tool)
 
 
+# Mini cheat sheet par outil : liste de (commande, courte explication).
+# Sert dans la fiche du menu et dans `laz -t <outil>`.
+CHEATS = {
+    # --- recon ---
+    "nmap": [
+        ("nmap -sV -sC <ip>", "services + scripts par défaut"),
+        ("nmap -p- <ip>", "tous les ports TCP"),
+        ("nmap -sU --top-ports 20 <ip>", "top 20 ports UDP"),
+        ("nmap -A <ip>", "OS + versions + traceroute"),
+    ],
+    "masscan": [
+        ("masscan <cidr> -p1-65535 --rate 1000", "tous les ports"),
+        ("masscan <cidr> -p80,443 --rate 10000", "ports web, rapide"),
+    ],
+    "dnsrecon": [
+        ("dnsrecon -d <domaine>", "énumération standard"),
+        ("dnsrecon -d <domaine> -t axfr", "test transfert de zone"),
+        ("dnsrecon -d <domaine> -D wl.txt -t brt", "brute-force sous-domaines"),
+    ],
+    "dnsenum": [
+        ("dnsenum <domaine>", "énumération complète"),
+        ("dnsenum --noreverse <domaine>", "sans reverse DNS"),
+    ],
+    "theharvester": [
+        ("theHarvester -d <domaine> -b all", "toutes les sources"),
+        ("theHarvester -d <domaine> -b bing,duckduckgo", "sources ciblées"),
+    ],
+    "recon-ng": [
+        ("recon-ng", "lance le framework"),
+        ("marketplace install all", "(console) installe les modules"),
+    ],
+    "amass": [
+        ("amass enum -d <domaine>", "énum passive + active"),
+        ("amass enum -passive -d <domaine>", "passive uniquement"),
+        ("amass intel -d <domaine>", "renseignement"),
+    ],
+    "whatweb": [
+        ("whatweb <url>", "détection des technologies"),
+        ("whatweb -a 3 <url>", "agressivité maximale"),
+    ],
+    # --- vuln ---
+    "nikto": [
+        ("nikto -h <url>", "scan de base"),
+        ("nikto -h <url> -ssl", "forcer HTTPS"),
+        ("nikto -h <url> -o rap.html -Format htm", "rapport HTML"),
+    ],
+    "openvas": [
+        ("sudo gvm-start", "démarre l'interface web"),
+        ("sudo gvm-check-setup", "vérifie l'installation"),
+    ],
+    "wpscan": [
+        ("wpscan --url <url>", "scan de base"),
+        ("wpscan --url <url> --enumerate u", "énumère les utilisateurs"),
+        ("wpscan --url <url> --enumerate vp", "plugins vulnérables"),
+    ],
+    "sqlmap": [
+        ("sqlmap -u '<url?id=1>' --batch", "détection automatique"),
+        ("sqlmap -u '<url>' --dbs", "liste les bases"),
+        ("sqlmap -u '<url>' -D base --tables", "tables d'une base"),
+        ("sqlmap -r requete.txt --batch", "depuis une requête capturée"),
+    ],
+    "nuclei": [
+        ("nuclei -u <url>", "tous les templates"),
+        ("nuclei -u <url> -t cves/", "templates CVE"),
+        ("nuclei -l urls.txt", "liste d'URL"),
+    ],
+    # --- web ---
+    "burpsuite": [
+        ("burpsuite", "lance l'interface"),
+        ("proxy 127.0.0.1:8080", "config du navigateur"),
+    ],
+    "zaproxy": [
+        ("zaproxy", "lance l'interface"),
+        ("zap.sh -daemon -port 8090", "mode daemon / API"),
+    ],
+    "gobuster": [
+        ("gobuster dir -u <url> -w <wl>", "répertoires / fichiers"),
+        ("gobuster dns -d <domaine> -w <wl>", "sous-domaines"),
+        ("gobuster vhost -u <url> -w <wl>", "vhosts"),
+    ],
+    "ffuf": [
+        ("ffuf -u <url>/FUZZ -w <wl>", "fuzz de répertoires"),
+        ("ffuf -u <url>/FUZZ -w <wl> -mc 200,301", "filtrer par code HTTP"),
+        ("ffuf -u <url> -H 'Host: FUZZ.<d>' -w <wl>", "vhosts"),
+    ],
+    "dirb": [
+        ("dirb <url>", "scan par défaut"),
+        ("dirb <url> <wl>", "wordlist personnalisée"),
+    ],
+    "wfuzz": [
+        ("wfuzz -w <wl> <url>/FUZZ", "fuzz de chemins"),
+        ("wfuzz -c -z range,1-100 <url>?id=FUZZ", "fuzz d'un paramètre"),
+    ],
+    # --- exploit ---
+    "metasploit": [
+        ("msfconsole", "ouvre la console"),
+        ("search <terme>", "(console) chercher un module"),
+        ("use <module>; set RHOSTS <ip>; run", "workflow type"),
+    ],
+    "searchsploit": [
+        ("searchsploit <produit> <version>", "recherche"),
+        ("searchsploit -m <id>", "copie l'exploit localement"),
+        ("searchsploit -x <id>", "affiche l'exploit"),
+    ],
+    "msfvenom": [
+        ("msfvenom -l payloads", "liste des payloads"),
+        ("msfvenom -p <payload> LHOST=<ip> LPORT=<p> -f <fmt>", "générer un payload"),
+    ],
+    "setoolkit": [
+        ("sudo setoolkit", "lance Social-Engineer Toolkit"),
+    ],
+    # --- password ---
+    "hydra": [
+        ("hydra -l <user> -P <wl> ssh://<ip>", "brute-force SSH"),
+        ("hydra -L users.txt -P pass.txt ftp://<ip>", "FTP multi-users"),
+        ("hydra -l admin -P <wl> <ip> http-post-form '...'", "formulaire web"),
+    ],
+    "john": [
+        ("john --wordlist=<wl> hashes.txt", "attaque par dictionnaire"),
+        ("john --show hashes.txt", "montrer les mots cassés"),
+        ("john --format=<fmt> hashes.txt", "forcer un format"),
+    ],
+    "hashcat": [
+        ("hashcat -m 0 -a 0 hashes rockyou.txt", "MD5, dictionnaire"),
+        ("hashcat -m 1000 -a 0 hashes <wl>", "NTLM"),
+        ("hashcat -m 0 -a 3 hashes '?a?a?a?a'", "brute-force par masque"),
+        ("hashcat --show hashes", "afficher les cassés"),
+    ],
+    "medusa": [
+        ("medusa -h <ip> -u <user> -P <wl> -M ssh", "SSH"),
+        ("medusa -H hosts.txt -U users -P pass -M ftp", "multi-hôtes"),
+    ],
+    "crunch": [
+        ("crunch 6 8 -o wl.txt", "longueurs 6 à 8"),
+        ("crunch 4 4 0123456789 -o pins.txt", "charset personnalisé"),
+    ],
+    "hashid": [
+        ("hashid '<hash>'", "identifier un hash"),
+        ("hashid -m '<hash>'", "avec la référence hashcat"),
+    ],
+    # --- wireless ---
+    "aircrack-ng": [
+        ("aircrack-ng capture.cap -w rockyou.txt", "crack WPA/WPA2"),
+        ("aircrack-ng -b <bssid> capture.cap", "cibler un BSSID"),
+    ],
+    "airmon-ng": [
+        ("sudo airmon-ng start wlan0", "passer en mode monitor"),
+        ("sudo airmon-ng check kill", "tuer les process gênants"),
+    ],
+    "airodump-ng": [
+        ("sudo airodump-ng wlan0mon", "scanner les réseaux"),
+        ("sudo airodump-ng -c <ch> --bssid <b> -w cap wlan0mon", "capture ciblée"),
+    ],
+    "reaver": [
+        ("sudo reaver -i wlan0mon -b <bssid> -vv", "attaque WPS (PIN)"),
+    ],
+    "wifite": [
+        ("sudo wifite", "mode automatique"),
+        ("sudo wifite --wpa", "cibler uniquement le WPA"),
+    ],
+    "kismet": [
+        ("sudo kismet -c wlan0", "capture sur l'interface"),
+    ],
+    # --- sniffing ---
+    "wireshark": [
+        ("wireshark", "interface graphique"),
+        ("wireshark -k -i eth0", "capture immédiate"),
+    ],
+    "tcpdump": [
+        ("sudo tcpdump -i eth0", "capture live"),
+        ("sudo tcpdump -i eth0 -w cap.pcap", "écrire dans un fichier"),
+        ("sudo tcpdump -i eth0 port 80", "filtrer sur un port"),
+    ],
+    "ettercap": [
+        ("sudo ettercap -G", "interface graphique"),
+        ("sudo ettercap -T -M arp /// ///", "MITM ARP en CLI"),
+    ],
+    "bettercap": [
+        ("sudo bettercap -iface eth0", "lance bettercap"),
+        ("net.probe on; net.recon on", "(console) découverte réseau"),
+    ],
+    "responder": [
+        ("sudo responder -I eth0", "écoute par défaut"),
+        ("sudo responder -I eth0 -wF", "WPAD + forcer l'auth"),
+    ],
+    # --- post ---
+    "mimikatz": [
+        ("privilege::debug", "(mimikatz) obtenir le privilège"),
+        ("sekurlsa::logonpasswords", "(mimikatz) dump des credentials"),
+    ],
+    "impacket": [
+        ("impacket-secretsdump <dom>/<u>:<p>@<ip>", "dump des hashes"),
+        ("impacket-psexec <dom>/<u>@<ip>", "exécution distante"),
+        ("impacket-GetNPUsers <dom>/ -usersfile u.txt", "AS-REP roasting"),
+    ],
+    "crackmapexec": [
+        ("crackmapexec smb <cidr>", "énumération SMB"),
+        ("crackmapexec smb <ip> -u <u> -p <p>", "authentification"),
+        ("crackmapexec smb <ip> -u <u> -p <p> --shares", "lister les partages"),
+    ],
+    "bloodhound": [
+        ("sudo neo4j start", "démarrer la base"),
+        ("bloodhound", "interface graphique"),
+        ("bloodhound-python -d <dom> -u <u> -p <p> -c all", "collecte"),
+    ],
+    "enum4linux": [
+        ("enum4linux -a <ip>", "tout énumérer"),
+        ("enum4linux -U <ip>", "utilisateurs uniquement"),
+    ],
+    # --- forensics ---
+    "autopsy": [
+        ("autopsy", "lance l'interface web"),
+    ],
+    "volatility": [
+        ("volatility -f dump.raw imageinfo", "détecter le profil"),
+        ("volatility -f dump.raw --profile=<p> pslist", "liste des processus"),
+        ("volatility -f dump.raw --profile=<p> netscan", "connexions réseau"),
+    ],
+    "binwalk": [
+        ("binwalk firmware.bin", "analyser"),
+        ("binwalk -e firmware.bin", "extraire"),
+        ("binwalk -Me firmware.bin", "extraction récursive"),
+    ],
+    "foremost": [
+        ("foremost -i disk.img -o out/", "récupération (carving)"),
+        ("foremost -t jpg,png -i img -o out/", "types de fichiers précis"),
+    ],
+    "exiftool": [
+        ("exiftool <fichier>", "lire les métadonnées"),
+        ("exiftool -all= <fichier>", "effacer les métadonnées"),
+    ],
+    # --- reverse ---
+    "ghidra": [
+        ("ghidraRun", "lance Ghidra"),
+    ],
+    "radare2": [
+        ("r2 <bin>", "ouvrir un binaire"),
+        ("aaa; afl", "(r2) analyser + lister les fonctions"),
+        ("pdf @ main", "(r2) désassembler main"),
+    ],
+    "gdb": [
+        ("gdb ./<bin>", "déboguer"),
+        ("break main; run", "(gdb) point d'arrêt + exécution"),
+        ("gdb -q ./bin -ex 'disas main'", "désassembler main"),
+    ],
+    "strings": [
+        ("strings <bin>", "extraire les chaînes"),
+        ("strings -n 8 <bin>", "chaînes d'au moins 8 caractères"),
+    ],
+}
+
+
+def cheats_for(tool):
+    """Liste (cmd, note) pour un outil, ou None s'il n'a pas de cheat sheet dédié."""
+    return CHEATS.get(tool)
+
+
 # ---------------------------------------------------------------------------
 # Couleurs ANSI (désactivées si sortie non-TTY ou Windows sans support)
 # ---------------------------------------------------------------------------
@@ -281,6 +538,18 @@ def print_tool(name, desc, example, check=False, indent="  "):
     print(f"{indent}  {C.DIM}$ {example}{C.END}")
 
 
+def print_cheat(name, fallback_example, indent="  "):
+    """Affiche le mini cheat sheet d'un outil (ou son exemple unique à défaut)."""
+    print(f"{indent}{C.BOLD}Cheat sheet :{C.END}")
+    lines = cheats_for(name)
+    if lines:
+        for cmd, note in lines:
+            suffix = f"   {C.DIM}# {note}{C.END}" if note else ""
+            print(f"{indent}  {C.DIM}$ {cmd}{C.END}{suffix}")
+    else:
+        print(f"{indent}  {C.DIM}$ {fallback_example}{C.END}")
+
+
 def print_category(cat, tools, check=False):
     label = CATEGORY_LABELS.get(cat, cat)
     print(f"\n{C.HEADER}{C.BOLD}=== {label} ({cat}) ==={C.END}")
@@ -324,6 +593,8 @@ def show_tool(name, check=False):
                 print(f"\n{C.HEADER}{C.BOLD}{t[0]}{C.END}  "
                       f"{C.DIM}({CATEGORY_LABELS.get(cat, cat)}){C.END}")
                 print_tool(*t, check=check, indent="")
+                print()
+                print_cheat(t[0], t[2], indent="")
                 return
     print(f"{C.YELLOW}Outil « {name} » introuvable dans le catalogue.{C.END}")
 
@@ -471,6 +742,40 @@ def install_single(name):
     subprocess.run(cmd)
 
 
+def use_tool(name, example):
+    """Lance l'outil avec des arguments saisis par l'utilisateur."""
+    if not is_installed(name):
+        print(f"{C.RED}{name} n'est pas installé.{C.END} "
+              f"Choisis 'i' pour l'installer d'abord.")
+        return
+    print(f"\n{C.DIM}Exemple : {example}{C.END}")
+    print(f"{C.DIM}Saisis les arguments (vide = lancer tel quel, "
+          f"'-h' pour l'aide). Ajoute 'sudo ' devant si besoin de root.{C.END}")
+    raw = _ask(f"{C.BOLD}{name}{C.END} ")
+
+    import shlex
+    import subprocess
+    try:
+        parts = shlex.split(raw, posix=(os.name != "nt"))
+    except ValueError:
+        parts = raw.split()
+
+    if parts and parts[0] == "sudo":
+        argv = ["sudo", name] + parts[1:]
+    else:
+        argv = [name] + parts
+
+    print(f"{C.BLUE}Lancement : {' '.join(argv)}{C.END}\n")
+    try:
+        subprocess.run(argv)
+    except FileNotFoundError:
+        print(f"{C.RED}Impossible de lancer '{name}'.{C.END}")
+    except KeyboardInterrupt:
+        print(f"\n{C.DIM}{name} interrompu.{C.END}")
+    except Exception as e:  # noqa: BLE001
+        print(f"{C.RED}Erreur : {e}{C.END}")
+
+
 def menu_tool(cat, tool):
     name, desc, example = tool
     while True:
@@ -482,9 +787,12 @@ def menu_tool(cat, tool):
         print(f"  État        : {state}")
         print(f"  Paquet apt  : {pkg_for(name)}")
         print(f"  Description : {desc}")
-        print(f"  Exemple     : {C.DIM}$ {example}{C.END}")
+        print()
+        print_cheat(name, example, indent="  ")
         extra = f" {C.DIM}(déjà présent){C.END}" if installed else ""
-        print(f"\n  {C.GREEN}i{C.END}) Installer cet outil{extra}")
+        run_extra = "" if installed else f" {C.DIM}(à installer d'abord){C.END}"
+        print(f"\n  {C.GREEN}u{C.END}) Utiliser / lancer l'outil{run_extra}")
+        print(f"  {C.GREEN}i{C.END}) Installer cet outil{extra}")
         print(f"  {C.GREEN}b{C.END}) Retour")
         print(f"  {C.GREEN}q{C.END}) Quitter")
         choice = _ask(f"\n{C.BOLD}›{C.END} ").lower()
@@ -492,7 +800,10 @@ def menu_tool(cat, tool):
             return
         if choice in ("q", "quit", "exit"):
             raise _Quit
-        if choice == "i":
+        if choice == "u":
+            use_tool(name, example)
+            _pause()
+        elif choice == "i":
             install_single(name)
             _pause()
 

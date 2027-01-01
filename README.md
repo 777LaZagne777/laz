@@ -131,9 +131,10 @@ laz
 ```
 
 Un **menu numéroté** s'ouvre : choisis une catégorie (1-10), parcours les outils
-(avec leur état ✓/✗), ouvre la fiche d'un outil et installe-le directement depuis
-le menu. `s` pour rechercher, `c` pour vérifier les installations, `i` pour tout
-installer, `q` pour quitter, `b` pour revenir en arrière.
+(avec leur état ✓/✗) et ouvre la fiche d'un outil. Chaque fiche affiche un **mini
+cheat sheet** (commandes courantes) et propose de **lancer l'outil** (`u`, avec tes
+propres arguments) ou de **l'installer** (`i`). Au menu principal : `s` rechercher,
+`c` vérifier les installations, `i` tout installer, `b` revenir, `q` quitter.
 
 ```text
 Menu principal — choisis une catégorie :
