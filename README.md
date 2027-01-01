@@ -19,9 +19,6 @@
 > que tu es **explicitement autorisé** à tester (ton lab, des VM isolées, des CTF).
 > L'utilisation contre des systèmes tiers sans autorisation est **illégale**.
 
-> ℹ️ LAZ n'est **pas** le projet *LaZagne* (récupération de mots de passe) ni un générateur
-> de backdoors. C'est un catalogue / aide-mémoire indépendant.
-
 ---
 
 ## 📑 Sommaire
