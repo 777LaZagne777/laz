@@ -1,0 +1,3 @@
+# Forcer les fins de ligne LF pour que les scripts tournent sur Linux/Kali
+*.sh text eol=lf
+*.py text eol=lf
