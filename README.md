@@ -96,7 +96,7 @@ C'est l'outil idéal pour :
 ### Méthode 1 — Installation système (recommandée sur Kali)
 
 ```bash
-git clone https://github.com/<ton-pseudo>/laz.git
+git clone https://github.com/777LaZagne777/laz.git
 cd laz
 chmod +x install.sh
 ./install.sh          # crée la commande `laz` dans /usr/local/bin
@@ -111,7 +111,7 @@ laz --categories
 ### Méthode 2 — Sans installation
 
 ```bash
-git clone https://github.com/<ton-pseudo>/laz.git
+git clone https://github.com/777LaZagne777/laz.git
 cd laz
 python3 laz.py
 ```
