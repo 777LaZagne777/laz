@@ -249,9 +249,6 @@ Non par défaut : `--install` **affiche** seulement la commande. Il faut ajouter
 **Ça marche sur Windows ?**
 Oui pour consulter le catalogue et **générer** la commande d'install. L'exécution (`--run`) nécessite `apt` (donc Kali/Debian, éventuellement via WSL).
 
-**C'est le vrai "LaZagne" ?**
-Non. C'est un projet indépendant ; le nom est un clin d'œil. LAZ ne récupère pas de mots de passe et ne génère pas de payloads.
-
 **Pourquoi certains outils restent "absent" même installés ?**
 La détection se base sur le nom d'exécutable principal. Quelques outils (ex : metasploit) exposent d'autres binaires (`msfconsole`) ; ça n'empêche pas `--install` de cibler le bon paquet.
 
